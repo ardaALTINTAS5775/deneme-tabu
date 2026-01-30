@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Multiplayer Test</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    text-align: center;
+  }
+  button {
+    padding: 15px 25px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    background: #22c55e;
+    color: white;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h1>GİRİŞ</h1>
+  <button onclick="goLobby()">Lobiye Geç</button>
+</div>
+
+<div id="lobby" style="display:none">
+  <h1>LOBİ</h1>
+  <button onclick="goGame()">Oyunu Başlat</button>
+</div>
+
+<div id="game" style="display:none">
+  <h1>OYUN EKRANI</h1>
+  <p>Herkes bunu görüyorsa multiplayer çalışıyor 🎉</p>
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script>
+  // 🔴 KENDİ FIREBASE BİLGİLERİNİ BURAYA KOY
+  const firebaseConfig = {
+    	apiKey: "AIzaSyDdM7qmPc28J3pdCBHhLJRb2b-r5ZaKdTI",
+  	authDomain: "necv-9256b.firebaseapp.com",
+  	databaseURL: "https://necv-9256b-default-rtdb.europe-west1.firebasedatabase.app",
+  	projectId: "necv-9256b",
+  	storageBucket: "necv-9256b.firebasestorage.app",
+  	messagingSenderId: "106616807612",
+  	appId: "1:106616807612:web:85079c737a2862e0f130b9",
+
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  // TEK ODA (şimdilik sabit)
+  const roomRef = db.ref("room1");
+
+  function showScreen(name) {
+    document.getElementById("login").style.display = "none";
+    document.getElementById("lobby").style.display = "none";
+    document.getElementById("game").style.display = "none";
+    document.getElementById(name).style.display = "block";
+  }
+
+  // BUTONLAR
+  function goLobby() {
+    roomRef.child("screen").set("lobby");
+  }
+
+  function goGame() {
+    roomRef.child("screen").set("game");
+  }
+
+  // 🔥 EN ÖNEMLİ KISIM
+  roomRef.child("screen").on("value", (snap) => {
+    const screen = snap.val();
+    if (screen) showScreen(screen);
+  });
+
+  // İlk girişte login göster
+  showScreen("login");
+</script>
+
+</body>
+</html>
